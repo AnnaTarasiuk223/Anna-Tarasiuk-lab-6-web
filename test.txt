@@ -1,0 +1,90 @@
+# 1. Перевірка стану сервісу (Health check) — 200 OK
+curl -X GET "http://localhost:8080/health" \
+  -H "accept: application/json"
+
+# 2. Створення короткого посилання (автоматичний код) — 201 Created
+curl -X POST "http://localhost:8080/api/links" \
+  -H "accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "originalUrl": "https://expressjs.com/en/5x/api.html"
+}'
+
+# 3. Створення короткого посилання з власним alias — 201 Created
+curl -X POST "http://localhost:8080/api/links" \
+  -H "accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "originalUrl": "https://swagger.io/specification/",
+  "alias": "oas-spec"
+}'
+
+# 4. Повторне використання зайнятого alias — 409 Conflict
+curl -X POST "http://localhost:8080/api/links" \
+  -H "accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "originalUrl": "https://example.com/other",
+  "alias": "oas-spec"
+}'
+
+# 5. Некоректна URL-адреса або невалідний alias — 400 Bad Request
+curl -X POST "http://localhost:8080/api/links" \
+  -H "accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "originalUrl": "not-a-valid-url",
+  "alias": "ab"
+}'
+
+# 6. Отримання переліку всіх посилань — 200 OK
+curl -X GET "http://localhost:8080/api/links" \
+  -H "accept: application/json"
+
+# 7. Перехід за коротким посиланням (підрахунок кліку) — 302 Found
+curl -i -X GET "http://localhost:8080/oas-spec" \
+  -H "accept: application/json"
+
+# 8. Перехід за неіснуючим кодом — 404 Not Found
+curl -X GET "http://localhost:8080/nonexistent99" \
+  -H "accept: application/json"
+
+# 9. Отримання інформації про одне посилання — 200 OK
+curl -X GET "http://localhost:8080/api/links/oas-spec" \
+  -H "accept: application/json"
+
+# 10. Отримання інформації про неіснуюче посилання — 404 Not Found
+curl -X GET "http://localhost:8080/api/links/missing123" \
+  -H "accept: application/json"
+
+# 11. Оновлення оригінальної адреси — 200 OK
+curl -X PATCH "http://localhost:8080/api/links/oas-spec" \
+  -H "accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "originalUrl": "https://learn.openapis.org/"
+}'
+
+# 12. Оновлення з некоректним URL — 400 Bad Request
+curl -X PATCH "http://localhost:8080/api/links/oas-spec" \
+  -H "accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "originalUrl": "ftp://invalid-scheme.example"
+}'
+
+# 13. Оновлення неіснуючого посилання — 404 Not Found
+curl -X PATCH "http://localhost:8080/api/links/missing123" \
+  -H "accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "originalUrl": "https://example.com"
+}'
+
+# 14. Видалення короткого посилання — 204 No Content
+curl -i -X DELETE "http://localhost:8080/api/links/oas-spec" \
+  -H "accept: */*"
+
+# 15. Видалення неіснуючого посилання — 404 Not Found
+curl -X DELETE "http://localhost:8080/api/links/oas-spec" \
+  -H "accept: application/json"
